@@ -1,0 +1,77 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--fc-lab-text);
+}
+
+.subtitle {
+  margin: 0.3rem 0 0;
+  color: var(--fc-lab-muted);
+  font-size: 0.94rem;
+}
+
+.badges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--fc-lab-surface);
+  border: 1px solid var(--fc-lab-border);
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  color: var(--fc-lab-text);
+}
+
+.cardTitle {
+  margin: 0 0 0.55rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.cardText {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--fc-lab-muted);
+}
+
+.codeBlock {
+  margin: 0.6rem 0 0;
+  padding: 0.95rem 1rem;
+  background: #020617;
+  border: 1px solid var(--fc-lab-border);
+  color: #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.meta {
+  font-size: 0.8rem;
+  color: #818cf8;
+}

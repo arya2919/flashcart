@@ -1,0 +1,18 @@
+# Metrics Server values for local kind (native arm64, --kubelet-insecure-tls for kind self-signed certs).
+image:
+  tag: v0.7.2
+
+defaultArgs:
+  - --cert-dir=/tmp
+  - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname
+  - --kubelet-use-node-status-port
+  - --metric-resolution=15s
+  - --kubelet-insecure-tls
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 192Mi

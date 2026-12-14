@@ -1,0 +1,33 @@
+:root {
+  /* Brand & Storefront (Light) */
+  --fc-primary: #4f46e5;
+  --fc-primary-hover: #4338ca;
+  --fc-accent: #818cf8;
+  --fc-bg: #f8fafc;
+  --fc-surface: #ffffff;
+  --fc-border: #e2e8f0;
+  --fc-text: #0f172a;
+  --fc-text-muted: #64748b;
+
+  /* Engineering Lab (Dark Technical) */
+  --fc-lab-bg: #0b1120;
+  --fc-lab-surface: #151e30;
+  --fc-lab-surface-alt: #0f172a;
+  --fc-lab-border: #273449;
+  --fc-lab-text: #f8fafc;
+  --fc-lab-muted: #94a3b8;
+
+  /* Semantic */
+  --fc-danger: #dc2626;
+  --fc-warning: #d97706;
+  --fc-success: #10b981;
+
+  /* Layout & Radii (8px spacing system, 12-16px corners, 1440px max) */
+  --fc-radius-sm: 8px;
+  --fc-radius: 12px;
+  --fc-radius-lg: 16px;
+  --fc-max-width: 1440px;
+  --fc-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --fc-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --fc-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.1);
+}

@@ -1,0 +1,64 @@
+server:
+  port: 8083
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"
+
+spring:
+  application:
+    name: cart-service
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6381}
+      timeout: ${REDIS_TIMEOUT:2s}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:2s}
+
+flashcart:
+  cart:
+    ttl-seconds: ${CART_TTL_SECONDS:604800}
+    idempotency-ttl-seconds: ${CART_IDEMPOTENCY_TTL_SECONDS:86400}
+    max-distinct-items: ${CART_MAX_DISTINCT_ITEMS:50}
+    max-quantity-per-item: ${CART_MAX_QUANTITY_PER_ITEM:99}
+    product-cache-ttl-seconds: ${CART_PRODUCT_CACHE_TTL_SECONDS:60}
+    product-cache-negative-ttl-seconds: ${CART_PRODUCT_CACHE_NEGATIVE_TTL_SECONDS:10}
+    product-cache-jitter-seconds: ${CART_PRODUCT_CACHE_JITTER_SECONDS:6}
+    catalog:
+      base-url: ${CATALOG_SERVICE_URL:http://127.0.0.1:8081}
+      connect-timeout-ms: ${CART_CATALOG_CONNECT_TIMEOUT_MS:500}
+      read-timeout-ms: ${CART_CATALOG_READ_TIMEOUT_MS:2000}
+    resilience:
+      overall-deadline-ms: ${CART_CATALOG_DEADLINE_MS:5000}
+      retry-max-attempts: ${CART_CATALOG_RETRY_MAX_ATTEMPTS:3}
+      retry-initial-wait-ms: ${CART_CATALOG_RETRY_INITIAL_WAIT_MS:100}
+      cb-sliding-window-size: ${CART_CATALOG_CB_WINDOW_SIZE:20}
+      cb-minimum-number-of-calls: ${CART_CATALOG_CB_MIN_CALLS:20}
+      cb-failure-rate-threshold: ${CART_CATALOG_CB_FAILURE_RATE:50.0}
+      cb-open-duration-ms: ${CART_CATALOG_CB_OPEN_MS:10000}
+      cb-half-open-calls: ${CART_CATALOG_CB_HALF_OPEN_CALLS:3}
+      bulkhead-max-concurrent-calls: ${CART_CATALOG_BULKHEAD_MAX_CALLS:25}
+      lkg-ttl-seconds: ${CART_CATALOG_LKG_TTL_SECONDS:900}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      slo:
+        http.server.requests: 10ms,25ms,50ms,100ms,250ms,500ms,1s,2500ms,5s
+  tracing:
+    enabled: ${TRACING_ENABLED:true}
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACING_ENDPOINT:http://127.0.0.1:4318/v1/traces}
+      timeout: 2s

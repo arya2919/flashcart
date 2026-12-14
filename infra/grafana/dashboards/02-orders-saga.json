@@ -1,0 +1,113 @@
+{
+  "uid": "flashcart-orders-saga",
+  "title": "FlashCart — Orders & Saga",
+  "tags": ["flashcart", "orders", "saga", "payment", "sse"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Sagas Started (15m)",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(saga_started_total[15m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Manual Intervention Alerts (15m)",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(saga_manual_intervention_total[15m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Pending UNKNOWN Payments",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(payment_unknown_pending) or vector(0)" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Active Order SSE Streams",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(order_sse_active_connections) or vector(0)" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Saga Completions by Outcome",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(saga_completed_total[5m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Payment Charge Outcomes",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (increase(payment_charges_total[5m]))",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Saga Retries & Compensations",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (step) (increase(saga_step_retries_total[5m]))",
+          "legendFormat": "retry:{{step}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (step, outcome) (increase(saga_compensations_total[5m]))",
+          "legendFormat": "comp:{{step}}:{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Order SSE Events Sent by Kind",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (kind) (rate(order_sse_events_sent_total[1m]))",
+          "legendFormat": "{{kind}}"
+        }
+      ]
+    }
+  ]
+}

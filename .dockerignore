@@ -1,0 +1,23 @@
+# Version control & IDE
+.git
+.gitignore
+.idea
+*.iml
+.vscode
+
+# Secrets & local environment files (NEVER copy into build context)
+.env
+.env.*
+
+# Build outputs & logs
+**/target
+*.log
+.DS_Store
+
+# Non-build documentation, infra & load-test artifacts
+docs
+infra
+tools
+Makefile
+AGENTS.md
+README.md

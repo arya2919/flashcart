@@ -1,0 +1,103 @@
+{
+  "uid": "flashcart-kafka-outbox",
+  "title": "FlashCart — Kafka & Outbox",
+  "tags": ["flashcart", "kafka", "outbox", "messaging"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Pending Outbox Events",
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(outbox_pending_events) or vector(0)" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "DLT Records Routed (15m)",
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(messaging_consumer_dlt_total[15m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Consumer Outage Pauses (15m)",
+      "gridPos": { "x": 16, "y": 0, "w": 8, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(messaging_consumer_outage_pauses_total[15m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Outbox Pending Events by Service",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "outbox_pending_events",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Kafka Consumer Records by Topic & Outcome",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application, topic, outcome) (rate(messaging_consumer_records_total[1m]))",
+          "legendFormat": "{{application}} {{topic}} ({{outcome}})"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Kafka Consumer Retries & DLT Publications",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (topic) (increase(messaging_consumer_retries_total[5m]))",
+          "legendFormat": "retry:{{topic}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (topic, dltTopic) (increase(messaging_consumer_dlt_total[5m]))",
+          "legendFormat": "dlt:{{topic}}->{{dltTopic}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Max Consumer Lag (Records)",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (application, client_id) (kafka_consumer_fetch_manager_records_lag_max)",
+          "legendFormat": "{{application}} ({{client_id}})"
+        }
+      ]
+    }
+  ]
+}

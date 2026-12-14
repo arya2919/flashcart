@@ -1,0 +1,12 @@
+package com.flashcart.order.saga;
+
+public enum SagaStep {
+    RESERVE_INVENTORY,
+    CHARGE_PAYMENT,
+    CONFIRM_INVENTORY,
+    RELEASE_INVENTORY,
+    REFUND_PAYMENT,
+    COMPLETED,
+    COMPENSATED,
+    MANUAL_INTERVENTION
+}

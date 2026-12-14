@@ -1,0 +1,118 @@
+.wrap {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.canvas {
+  background: #0f172a;
+  border: 1px solid var(--fc-lab-border);
+  border-radius: 14px;
+  padding: 0.9rem;
+  min-width: 0;
+}
+
+.tierLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #818cf8;
+  margin: 0.7rem 0 0.4rem;
+}
+
+.tierLabel:first-child {
+  margin-top: 0;
+}
+
+.nodeRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 0.5rem;
+}
+
+.nodeBtn {
+  text-align: left;
+  background: var(--fc-lab-surface);
+  border: 1px solid var(--fc-lab-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.nodeBtn:hover {
+  border-color: var(--fc-accent);
+}
+
+.nodeSelected {
+  border-color: var(--fc-accent);
+  background: rgba(79, 70, 229, 0.25);
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25);
+}
+
+.nodeName {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #f8fafc;
+}
+
+.nodePort {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.inspector {
+  background: var(--fc-lab-surface);
+  border: 1px solid var(--fc-lab-border);
+  border-radius: 14px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  color: #cbd5e1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.inspectorTitle {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #f8fafc;
+}
+
+.kv {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.kv strong {
+  color: #f8fafc;
+}
+
+.pillList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.pill {
+  font-size: 0.74rem;
+  background: rgba(79, 70, 229, 0.2);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  color: #c7d2fe;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+}

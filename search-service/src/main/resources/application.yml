@@ -1,0 +1,108 @@
+server:
+  port: 8082
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"
+
+spring:
+  application:
+    name: search-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9094}
+    admin:
+      auto-create: ${SEARCH_KAFKA_ADMIN_AUTO_CREATE:true}
+      fail-fast: false
+    consumer:
+      group-id: ${SEARCH_KAFKA_GROUP_ID:search-service-indexer-v1}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        max.poll.interval.ms: 300000
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+        max.block.ms: 5000
+    listener:
+      auto-startup: ${SEARCH_KAFKA_LISTENER_AUTO_STARTUP:true}
+      ack-mode: record
+
+flashcart:
+  search:
+    elasticsearch:
+      uris: ${ELASTICSEARCH_URIS:http://127.0.0.1:${ELASTICSEARCH_PORT:9200}}
+      connect-timeout-ms: ${ELASTICSEARCH_CONNECT_TIMEOUT_MS:5000}
+      socket-timeout-ms: ${ELASTICSEARCH_SOCKET_TIMEOUT_MS:10000}
+    index:
+      alias: ${SEARCH_INDEX_ALIAS:products}
+      primary-index: ${SEARCH_INDEX_PRIMARY:products_v1}
+      write-indices: ${SEARCH_WRITE_INDICES:}
+      number-of-shards: ${SEARCH_INDEX_SHARDS:1}
+      number-of-replicas: ${SEARCH_INDEX_REPLICAS:0}
+      refresh-interval: ${SEARCH_INDEX_REFRESH_INTERVAL:1s}
+    bootstrap:
+      enabled: ${SEARCH_BOOTSTRAP_ENABLED:true}
+    kafka:
+      topic: ${SEARCH_PRODUCT_TOPIC:catalog.product.v1}
+      dlt-topic: ${SEARCH_PRODUCT_DLT_TOPIC:catalog.product.v1.dlt}
+      dlt-partitions: ${SEARCH_PRODUCT_DLT_PARTITIONS:3}
+      dlt-replicas: ${SEARCH_PRODUCT_DLT_REPLICAS:1}
+      dlt-send-timeout-ms: ${SEARCH_DLT_SEND_TIMEOUT_MS:5000}
+      retry:
+        max-retries: ${SEARCH_KAFKA_MAX_RETRIES:3}
+        initial-interval-ms: ${SEARCH_KAFKA_RETRY_INITIAL_MS:500}
+        multiplier: ${SEARCH_KAFKA_RETRY_MULTIPLIER:2.0}
+        max-interval-ms: ${SEARCH_KAFKA_RETRY_MAX_MS:5000}
+      recovery:
+        enabled: ${SEARCH_RECOVERY_ENABLED:true}
+        probe-interval-ms: ${SEARCH_RECOVERY_PROBE_INTERVAL_MS:5000}
+    query:
+      default-page-size: ${SEARCH_QUERY_DEFAULT_PAGE_SIZE:20}
+      max-page-size: ${SEARCH_QUERY_MAX_PAGE_SIZE:100}
+      max-result-window: ${SEARCH_QUERY_MAX_RESULT_WINDOW:10000}
+      name-boost: ${SEARCH_QUERY_NAME_BOOST:3.0}
+      highlight-fragment-size: ${SEARCH_QUERY_HIGHLIGHT_FRAGMENT_SIZE:150}
+      highlight-max-fragments: ${SEARCH_QUERY_HIGHLIGHT_MAX_FRAGMENTS:2}
+    admin:
+      token: ${SEARCH_ADMIN_TOKEN:}
+    catalog:
+      base-url: ${CATALOG_SERVICE_URL:http://127.0.0.1:8081}
+      internal-token: ${CATALOG_INTERNAL_TOKEN:}
+      connect-timeout-ms: ${CATALOG_CLIENT_CONNECT_TIMEOUT_MS:5000}
+      read-timeout-ms: ${CATALOG_CLIENT_READ_TIMEOUT_MS:15000}
+    reindex:
+      batch-size: ${SEARCH_REINDEX_BATCH_SIZE:500}
+      disable-refresh-during-backfill: ${SEARCH_REINDEX_DISABLE_REFRESH:true}
+      job-index: ${SEARCH_REINDEX_JOB_INDEX:.flashcart_reindex_jobs}
+      single-instance-enforced: ${SEARCH_REINDEX_SINGLE_INSTANCE:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      slo:
+        http.server.requests: 10ms,25ms,50ms,100ms,250ms,500ms,1s,2500ms,5s
+  tracing:
+    enabled: ${TRACING_ENABLED:true}
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACING_ENDPOINT:http://127.0.0.1:4318/v1/traces}
+      timeout: 2s

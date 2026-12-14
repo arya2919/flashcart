@@ -1,0 +1,53 @@
+# Pinned Traefik v3 values for local kind (native arm64, SSE-friendly, low memory).
+image:
+  tag: v3.3.4
+
+deployment:
+  kind: DaemonSet
+
+hostNetwork: false
+
+ports:
+  web:
+    port: 8000
+    hostPort: 80
+    expose:
+      default: true
+    exposedPort: 80
+  websecure:
+    port: 8443
+    hostPort: 443
+    expose:
+      default: true
+    exposedPort: 443
+
+service:
+  type: ClusterIP
+
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+  name: traefik
+
+providers:
+  kubernetesIngress:
+    enabled: true
+  kubernetesCRD:
+    enabled: true
+
+additionalArguments:
+  - "--serversTransport.forwardingTimeouts.responseHeaderTimeout=0s"
+  - "--serversTransport.forwardingTimeouts.idleConnTimeout=360s"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 192Mi
+
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule

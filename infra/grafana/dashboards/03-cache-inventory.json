@@ -1,0 +1,89 @@
+{
+  "uid": "flashcart-cache-inventory",
+  "title": "FlashCart — Cache & Inventory",
+  "tags": ["flashcart", "cache", "inventory", "search"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "Cart Catalog Cache Hit Ratio (5m, Errors Excluded)",
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(cart_catalog_cache_requests_total{outcome=~\"hit|negative_hit\"}[5m])) / clamp_min(sum(rate(cart_catalog_cache_requests_total{outcome=~\"hit|negative_hit|miss|not_found\"}[5m])), 1e-9)"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Inventory Reservations Expired (15m)",
+      "gridPos": { "x": 8, "y": 0, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(inventory_reservations_expired_total[15m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Search Queries (5m)",
+      "gridPos": { "x": 16, "y": 0, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(search_query_requests_total[5m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Cart Catalog Cache Outcomes",
+      "gridPos": { "x": 0, "y": 6, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (rate(cart_catalog_cache_requests_total[1m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Inventory Reservations by Action & Outcome",
+      "gridPos": { "x": 12, "y": 6, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (action, outcome) (increase(inventory_reservations_total[5m]))",
+          "legendFormat": "{{action}}:{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Search Query Rate by Sort & Outcome",
+      "gridPos": { "x": 0, "y": 14, "w": 24, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (sort, outcome) (rate(search_query_requests_total[1m]))",
+          "legendFormat": "{{sort}}:{{outcome}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    }
+  ]
+}

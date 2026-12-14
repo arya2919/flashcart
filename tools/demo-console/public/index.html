@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlashCart — Engineering Demo Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>FlashCart Engineering Demo Console</h1>
+        <p class="subtitle">
+          Local-only interviewer showcase (127.0.0.1:3099) · Real APIs, PromQL/Actuator metrics &amp; SQL audits
+        </p>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-refresh-all" class="btn secondary">Refresh Health &amp; Metrics</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="panel">
+        <h2>Observability &amp; Storefront Links</h2>
+        <div id="links-row" class="links-row">Loading links...</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Live Service Health &amp; Topology</h2>
+          <span id="health-ts" class="muted"></span>
+        </div>
+        <div id="health-grid" class="health-grid">Checking services...</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Live Telemetry &amp; Metrics</h2>
+          <span id="metrics-source" class="badge">Loading...</span>
+        </div>
+        <p id="metrics-note" class="muted small"></p>
+        <div id="metrics-grid" class="metrics-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Live Distributed-Systems Demonstrations</h2>
+        <p class="muted small">
+          Serialized via server-side mutex · Isolated <code>DEMO-*</code> SKUs · Preserves existing data ·
+          <code>sim-gateway</code> mode always restored to <code>SUCCESS</code> in <code>finally</code>.
+        </p>
+        <div class="demos-grid">
+          <div class="demo-card">
+            <h3>1. Last-Item Concurrency</h3>
+            <p>Provisions <code>onHand=1</code> and fires 15 concurrent unique orders. Proves conditional <code>UPDATE</code> prevents overselling.</p>
+            <button class="btn primary" data-demo="last-item">Run Last-Item Demo (15 orders)</button>
+            <pre id="out-last-item" class="output"></pre>
+          </div>
+
+          <div class="demo-card">
+            <h3>2. Duplicate Order &amp; Payment Prevention</h3>
+            <p>Fires 10 concurrent identical <code>POST /orders</code> with one <code>Idempotency-Key</code>. Proves 1 order, 1 stock deduction, 1 charge.</p>
+            <button class="btn primary" data-demo="duplicate">Run Duplicate Guard Demo (10x)</button>
+            <pre id="out-duplicate" class="output"></pre>
+          </div>
+
+          <div class="demo-card">
+            <h3>3. Payment Decline &amp; Saga Compensation</h3>
+            <p>Sets <code>sim-gateway=DECLINE</code>, places order, proves automatic <code>ReleaseInventory</code> compensation &amp; full stock restoration.</p>
+            <button class="btn primary" data-demo="payment-decline">Run Decline Compensation Demo</button>
+            <pre id="out-payment-decline" class="output"></pre>
+          </div>
+
+          <div class="demo-card">
+            <h3>4. Payment Timeout &amp; UNKNOWN Reconciliation</h3>
+            <p>Sets <code>CHARGE_BEFORE_TIMEOUT</code>, proves payment enters <code>UNKNOWN</code> (not declined) and reconciles to <code>CONFIRMED</code>.</p>
+            <button class="btn primary" data-demo="payment-timeout">Run Timeout Recovery Demo (~20s)</button>
+            <pre id="out-payment-timeout" class="output"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Saga Timeline Inspector (Protected Admin Endpoint)</h2>
+          <div class="inline-form">
+            <input id="timeline-order-id" type="text" placeholder="Paste Order UUID..." />
+            <button id="btn-load-timeline" class="btn secondary">Inspect Timeline</button>
+          </div>
+        </div>
+        <div id="timeline-view" class="muted small">Run any demo above or paste an Order UUID to inspect its durable Saga state, compensation history, inbox replies, and outbox events.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Cross-Service Read-Only Consistency Audit</h2>
+          <div class="inline-form">
+            <select id="audit-prefix">
+              <option value="DEMO-">DEMO- (Demo Console fixtures)</option>
+              <option value="K8S-">K8S- (Kubernetes fixtures)</option>
+            </select>
+            <button id="btn-run-audit" class="btn primary">Run 8-Rule Audit</button>
+          </div>
+        </div>
+        <div id="audit-view" class="muted small">Click "Run 8-Rule Audit" to execute <code>tools/audit/run-consistency-audit.sh</code> read-only across all 4 PostgreSQL databases.</div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

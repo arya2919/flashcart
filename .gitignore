@@ -1,0 +1,60 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / Frontend / Demo Console
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+tools/demo-console/dist/
+tools/demo-console/test-results/
+coverage/
+.eslintcache
+npm-debug.log*
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & temporary files
+*.log
+tmp/
+
+# Local environment secrets & credentials (keep *.example templates tracked)
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+*kubeconfig*
+*.pem
+*.key
+*.p12
+*.jks
+deploy/k8s/**/secret.yaml
+deploy/k8s/**/secrets.yaml
+!deploy/k8s/**/secret.example.yaml
+
+# Generated k6 load-testing fixtures & raw run outputs
+tools/load/.fixtures.json
+tools/load/results/

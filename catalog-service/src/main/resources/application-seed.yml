@@ -1,0 +1,18 @@
+# Development-only seed profile (requires explicit --flashcart.seed.enabled=true)
+flashcart:
+  seed:
+    enabled: ${SEED_ENABLED:false}
+    category-count: ${SEED_CATEGORY_COUNT:50}
+    product-count: ${SEED_PRODUCT_COUNT:10000}
+    batch-size: ${SEED_BATCH_SIZE:500}
+    exit-after-seed: ${SEED_EXIT_AFTER_SEED:false}
+  outbox:
+    relay:
+      enabled: ${OUTBOX_RELAY_ENABLED:false}
+    topic:
+      auto-create: ${OUTBOX_TOPIC_AUTO_CREATE:false}
+
+spring:
+  kafka:
+    admin:
+      auto-create: ${OUTBOX_TOPIC_AUTO_CREATE:false}

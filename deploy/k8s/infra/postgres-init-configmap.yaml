@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-scripts
+  namespace: flashcart
+data:
+  01-init-databases.sh: |
+    #!/bin/sh
+    set -eu
+    psql -v ON_ERROR_STOP=1 \
+      --username "$POSTGRES_USER" \
+      --dbname postgres \
+      -v catalog_user="$CATALOG_DB_USER" \
+      -v catalog_password="$CATALOG_DB_PASSWORD" \
+      -v inventory_user="$INVENTORY_DB_USER" \
+      -v inventory_password="$INVENTORY_DB_PASSWORD" \
+      -v order_user="$ORDER_DB_USER" \
+      -v order_password="$ORDER_DB_PASSWORD" \
+      -v payment_user="$PAYMENT_DB_USER" \
+      -v payment_password="$PAYMENT_DB_PASSWORD" \
+      -f /etc/flashcart/postgres/init.sql
+  init.sql: |
+    SELECT format('CREATE ROLE %I WITH LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT', :'catalog_user', :'catalog_password') \gexec
+    SELECT format('CREATE ROLE %I WITH LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT', :'inventory_user', :'inventory_password') \gexec
+    SELECT format('CREATE ROLE %I WITH LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT', :'order_user', :'order_password') \gexec
+    SELECT format('CREATE ROLE %I WITH LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT', :'payment_user', :'payment_password') \gexec
+
+    SELECT format('CREATE DATABASE catalog_db OWNER %I', :'catalog_user') \gexec
+    SELECT format('CREATE DATABASE inventory_db OWNER %I', :'inventory_user') \gexec
+    SELECT format('CREATE DATABASE order_db OWNER %I', :'order_user') \gexec
+    SELECT format('CREATE DATABASE payment_db OWNER %I', :'payment_user') \gexec
+
+    REVOKE ALL ON DATABASE postgres FROM PUBLIC;
+    REVOKE ALL ON DATABASE catalog_db FROM PUBLIC;
+    REVOKE ALL ON DATABASE inventory_db FROM PUBLIC;
+    REVOKE ALL ON DATABASE order_db FROM PUBLIC;
+    REVOKE ALL ON DATABASE payment_db FROM PUBLIC;
+
+    SELECT format('GRANT ALL PRIVILEGES ON DATABASE catalog_db TO %I', :'catalog_user') \gexec
+    SELECT format('GRANT ALL PRIVILEGES ON DATABASE inventory_db TO %I', :'inventory_user') \gexec
+    SELECT format('GRANT ALL PRIVILEGES ON DATABASE order_db TO %I', :'order_user') \gexec
+    SELECT format('GRANT ALL PRIVILEGES ON DATABASE payment_db TO %I', :'payment_user') \gexec

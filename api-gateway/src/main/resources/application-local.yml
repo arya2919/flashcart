@@ -1,0 +1,10 @@
+# Local development profile ONLY.
+# Enables temporary X-User-Id pass-through and catalog writes for local testing.
+flashcart:
+  gateway:
+    identity:
+      allow-unverified-user-header: true
+    session:
+      enabled: false
+    public-demo:
+      allow-catalog-writes: true

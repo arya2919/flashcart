@@ -1,0 +1,72 @@
+server:
+  port: 8081
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"
+
+spring:
+  application:
+    name: catalog-service
+  datasource:
+    url: ${CATALOG_DB_URL:jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:5436}/catalog_db}
+    username: ${CATALOG_DB_USER:catalog_user}
+    password: ${CATALOG_DB_PASSWORD:}
+  flyway:
+    enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9094}
+    admin:
+      auto-create: ${OUTBOX_TOPIC_AUTO_CREATE:true}
+      fail-fast: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+        max.block.ms: 5000
+        max.in.flight.requests.per.connection: 5
+
+flashcart:
+  internal:
+    token: ${CATALOG_INTERNAL_TOKEN:}
+  outbox:
+    relay:
+      enabled: ${OUTBOX_RELAY_ENABLED:true}
+      poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
+      batch-size: ${OUTBOX_BATCH_SIZE:50}
+      send-timeout-ms: ${OUTBOX_SEND_TIMEOUT_MS:5000}
+      transaction-timeout-seconds: ${OUTBOX_TX_TIMEOUT_SECONDS:30}
+    topic:
+      name: ${OUTBOX_PRODUCT_TOPIC:catalog.product.v1}
+      partitions: ${OUTBOX_PRODUCT_TOPIC_PARTITIONS:3}
+      replicas: ${OUTBOX_PRODUCT_TOPIC_REPLICAS:1}
+      auto-create: ${OUTBOX_TOPIC_AUTO_CREATE:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      slo:
+        http.server.requests: 10ms,25ms,50ms,100ms,250ms,500ms,1s,2500ms,5s
+  tracing:
+    enabled: ${TRACING_ENABLED:true}
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACING_ENDPOINT:http://127.0.0.1:4318/v1/traces}
+      timeout: 2s

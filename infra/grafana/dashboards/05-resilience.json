@@ -1,0 +1,113 @@
+{
+  "uid": "flashcart-resilience",
+  "title": "FlashCart — Resilience",
+  "tags": ["flashcart", "resilience4j", "gateway", "rate-limit"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Open Circuit Breakers",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(resilience4j_circuitbreaker_state{state=\"open\"}) or vector(0)" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Stale Cart Fallbacks (15m)",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(cart_catalog_cache_requests_total{outcome=\"stale_fallback\"}[15m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Gateway Downstream Errors 502/503/504 (15m)",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(gateway_downstream_errors_total[15m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Rate-Limiter Redis Errors (15m)",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(gateway_rate_limiter_errors_total[15m])) or vector(0)" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Circuit Breaker State & Failure Rate",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "resilience4j_circuitbreaker_state{state=~\"closed|open|half_open\"}",
+          "legendFormat": "{{application}} {{name}} ({{state}})"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Resilience4j Retry Calls by Kind",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application, name, kind) (rate(resilience4j_retry_calls_total[5m]))",
+          "legendFormat": "{{application}} {{name}} ({{kind}})"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Bulkhead Available Concurrent Calls",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "resilience4j_bulkhead_available_concurrent_calls",
+          "legendFormat": "{{application}} {{name}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Gateway Rate-Limited & Downstream Errors",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "flashcart-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (route) (rate(gateway_rate_limited_total[5m]))",
+          "legendFormat": "429:{{route}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (status) (rate(gateway_downstream_errors_total[5m]))",
+          "legendFormat": "err:{{status}}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+### FlashCart Catalog Service — Runnable HTTP Client Samples (IntelliJ HTTP Client)
+### Base URL: http://127.0.0.1:8081
+### Prerequisites:
+###   1. Start local infra: `make up` (PostgreSQL 16 on 127.0.0.1:5436)
+###   2. Start catalog-service with `.env` loaded:
+###      `set -a && source .env && set +a && ./mvnw -pl catalog-service spring-boot:run`
+###
+### Known Limitations (Phase 1.2):
+###   - `idempotency_key.expires_at` is currently metadata only (24h retention enforcement is deferred).
+###   - Outbox event recording and Kafka publishing are deferred to Prompt 1.3 (`search-service` does not sync yet).
+
+@baseUrl = http://127.0.0.1:8081
+
+### 1. Actuator Health Check
+GET {{baseUrl}}/actuator/health
+Accept: application/json
+
+### 2. Actuator Prometheus Metrics
+GET {{baseUrl}}/actuator/prometheus
+Accept: text/plain
+
+### 3. Create Root Category (captures categoryId + replay key)
+< {%
+    const runId = $uuid.substring(0, 8);
+    request.variables.set("runId", runId);
+    request.variables.set("catCreateKey", "http-cat-root-" + runId);
+    client.global.set("catCreateKey", "http-cat-root-" + runId);
+    client.global.set("rootCategoryName", "Electronics-" + runId);
+%}
+POST {{baseUrl}}/categories
+Content-Type: application/json
+Idempotency-Key: {{catCreateKey}}
+
+{
+  "name": "{{rootCategoryName}}",
+  "parentId": null
+}
+
+> {%
+    client.test("Root category created (201)", function() {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+        client.assert(response.headers.valueOf("Location") !== null, "Expected Location header");
+    });
+    client.global.set("rootCategoryId", response.body.id);
+%}
+
+### 4. Replay Create Root Category (same Idempotency-Key + same payload -> 201 replay)
+POST {{baseUrl}}/categories
+Content-Type: application/json
+Idempotency-Key: {{catCreateKey}}
+
+{
+  "name": "{{rootCategoryName}}",
+  "parentId": null
+}
+
+> {%
+    client.test("Replay returns original 201 and same ID", function() {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+        client.assert(response.body.id === client.global.get("rootCategoryId"), "Expected same category ID");
+    });
+%}
+
+### 5. Duplicate Root Category Name (new key -> 409 DUPLICATE_CATEGORY)
+POST {{baseUrl}}/categories
+Content-Type: application/json
+Idempotency-Key: http-cat-dup-{{$uuid}}
+
+{
+  "name": "{{rootCategoryName}}",
+  "parentId": null
+}
+
+### 6. Create Child Category under Root Category
+POST {{baseUrl}}/categories
+Content-Type: application/json
+Idempotency-Key: http-cat-child-{{$uuid}}
+
+{
+  "name": "Audio-{{$timestamp}}",
+  "parentId": "{{rootCategoryId}}"
+}
+
+> {%
+    client.global.set("childCategoryId", response.body.id);
+%}
+
+### 7. List All Categories (flat JSON array ordered by name ASC, id ASC)
+GET {{baseUrl}}/categories
+Accept: application/json
+
+### 8. Create Product (captures productId, version, sku, and replay key)
+< {%
+    const runId = $uuid.substring(0, 8).toUpperCase();
+    const key = "http-prod-create-" + runId;
+    const sku = "KBD-" + runId;
+    client.global.set("prodCreateKey", key);
+    client.global.set("productSku", sku);
+%}
+POST {{baseUrl}}/products
+Content-Type: application/json
+Idempotency-Key: {{prodCreateKey}}
+
+{
+  "sku": "{{productSku}}",
+  "name": "Mechanical Keyboard",
+  "description": "Tactile hot-swappable keyboard",
+  "priceCents": 12999,
+  "currency": "USD",
+  "categoryId": "{{rootCategoryId}}"
+}
+
+> {%
+    client.test("Product created (201)", function() {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+        client.assert(response.body.version === 0, "Expected initial version 0");
+    });
+    client.global.set("productId", response.body.id);
+    client.global.set("productVersion", response.body.version);
+%}
+
+### 9. Replay Create Product (same key + same payload -> 201 replay with same ID & Location)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Idempotency-Key: {{prodCreateKey}}
+
+{
+  "sku": "{{productSku}}",
+  "name": "Mechanical Keyboard",
+  "description": "Tactile hot-swappable keyboard",
+  "priceCents": 12999,
+  "currency": "USD",
+  "categoryId": "{{rootCategoryId}}"
+}
+
+### 10. Duplicate Product SKU (new key -> 409 DUPLICATE_SKU)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Idempotency-Key: http-prod-dup-sku-{{$uuid}}
+
+{
+  "sku": "{{productSku}}",
+  "name": "Duplicate SKU Attempt",
+  "description": "",
+  "priceCents": 9999,
+  "currency": "USD",
+  "categoryId": "{{rootCategoryId}}"
+}
+
+### 11. Validation Failure — Missing Idempotency-Key & Invalid Fields (400)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "sku": " ",
+  "name": "",
+  "priceCents": -1,
+  "currency": "JPY",
+  "categoryId": null
+}
+
+### 12. Get Active Product by ID (200 OK)
+GET {{baseUrl}}/products/{{productId}}
+Accept: application/json
+
+### 13. List Active Products with Category Filter, Pagination & Sorting (200 OK)
+GET {{baseUrl}}/products?categoryId={{rootCategoryId}}&page=0&size=10&sort=priceCents,asc
+Accept: application/json
+
+### 14. Update Product with Current Version (200 OK, increments version 0 -> 1)
+< {%
+    client.global.set("prodUpdateKey", "http-prod-upd-" + $uuid);
+%}
+PUT {{baseUrl}}/products/{{productId}}
+Content-Type: application/json
+Idempotency-Key: {{prodUpdateKey}}
+
+{
+  "sku": "{{productSku}}",
+  "name": "Mechanical Keyboard Pro",
+  "description": "Updated switches and PBT keycaps",
+  "priceCents": 14999,
+  "currency": "USD",
+  "categoryId": "{{rootCategoryId}}",
+  "version": {{productVersion}}
+}
+
+> {%
+    client.test("Product updated (200) and version incremented", function() {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.version === 1, "Expected version 1");
+    });
+    client.global.set("productVersion", response.body.version);
+%}
+
+### 15. Replay Update Product (same key + original version 0 -> 200 replay cleanly)
+PUT {{baseUrl}}/products/{{productId}}
+Content-Type: application/json
+Idempotency-Key: {{prodUpdateKey}}
+
+{
+  "sku": "{{productSku}}",
+  "name": "Mechanical Keyboard Pro",
+  "description": "Updated switches and PBT keycaps",
+  "priceCents": 14999,
+  "currency": "USD",
+  "categoryId": "{{rootCategoryId}}",
+  "version": 0
+}
+
+### 16. Stale Update (new key + stale version 0 -> 409 OPTIMISTIC_LOCK_CONFLICT)
+PUT {{baseUrl}}/products/{{productId}}
+Content-Type: application/json
+Idempotency-Key: http-prod-stale-{{$uuid}}
+
+{
+  "sku": "{{productSku}}",
+  "name": "Stale Update Attempt",
+  "description": "",
+  "priceCents": 1000,
+  "currency": "USD",
+  "categoryId": "{{rootCategoryId}}",
+  "version": 0
+}
+
+### 17. Soft Delete Product (204 No Content, bodyless)
+< {%
+    client.global.set("prodDeleteKey", "http-prod-del-" + $uuid);
+%}
+DELETE {{baseUrl}}/products/{{productId}}
+Idempotency-Key: {{prodDeleteKey}}
+
+### 18. Replay Soft Delete (same key -> 204 No Content, bodyless)
+DELETE {{baseUrl}}/products/{{productId}}
+Idempotency-Key: {{prodDeleteKey}}
+
+### 19. Verify Soft-Deleted Product Is Hidden from GET (404 PRODUCT_NOT_FOUND)
+GET {{baseUrl}}/products/{{productId}}
+Accept: application/json

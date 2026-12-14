@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: search-service
+  namespace: flashcart
+  labels:
+    app: search-service
+spec:
+  type: ClusterIP
+  selector:
+    app: search-service
+  ports:
+    - name: http
+      port: 8082
+      targetPort: 8082
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-service
+  namespace: flashcart
+  labels:
+    app: search-service
+spec:
+  # Single-instance enforced: admin reindex dual-write alias cutover assumes 1 instance.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: search-service
+  template:
+    metadata:
+      labels:
+        app: search-service
+    spec:
+      terminationGracePeriodSeconds: 35
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: search-service
+          image: flashcart/search-service:0.0.1-dev
+          ports:
+            - containerPort: 8082
+              name: http
+          envFrom:
+            - configMapRef:
+                name: flashcart-config
+          env:
+            - name: SEARCH_REINDEX_SINGLE_INSTANCE
+              value: "true"
+            - name: CATALOG_INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: flashcart-secrets
+                  key: CATALOG_INTERNAL_TOKEN
+            - name: SEARCH_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: flashcart-secrets
+                  key: SEARCH_ADMIN_TOKEN
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 448Mi
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 5"]
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8082
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8082
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8082
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir: {}

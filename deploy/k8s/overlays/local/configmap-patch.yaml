@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flashcart-config
+  namespace: flashcart
+data:
+  # Local kind development overrides only (disabled in base and aws overlays)
+  GATEWAY_ALLOW_UNVERIFIED_USER_HEADER: "true"
+  TRACING_ENABLED: "false"

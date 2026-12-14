@@ -1,0 +1,16 @@
+# AWS EKS overlay: excludes local ../../infra; targets RDS, ElastiCache, MSK, OpenSearch, ECR & ALB.
+# Replace placeholder endpoints and ECR registry before applying to a real EKS cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: flashcart
+
+resources:
+  - ../../base
+  - pdb.yaml
+  - hpa.yaml
+  - ingress.yaml
+
+patches:
+  - path: configmap-patch.yaml
+  - path: replicas-rolling-patch.yaml

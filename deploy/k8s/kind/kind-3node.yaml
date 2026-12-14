@@ -1,0 +1,18 @@
+# Optional 3-node kind topology for testing PDBs, multi-replica scheduling, and node drains.
+# Prerequisite: Docker Desktop VM memory >= 10-12 GiB.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: flashcart-3node
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 8080
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 8443
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+  - role: worker
+  - role: worker

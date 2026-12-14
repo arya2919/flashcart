@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flashcart-config
+  namespace: flashcart
+data:
+  # Managed AWS endpoints (replace with Terraform/CloudFormation outputs)
+  CATALOG_DB_URL: "jdbc:postgresql://REPLACE_RDS_ENDPOINT:5432/catalog_db?sslmode=require"
+  INVENTORY_DB_URL: "jdbc:postgresql://REPLACE_RDS_ENDPOINT:5432/inventory_db?sslmode=require"
+  ORDER_DB_URL: "jdbc:postgresql://REPLACE_RDS_ENDPOINT:5432/order_db?sslmode=require"
+  PAYMENT_DB_URL: "jdbc:postgresql://REPLACE_RDS_ENDPOINT:5432/payment_db?sslmode=require"
+  REDIS_HOST: "REPLACE_ELASTICACHE_ENDPOINT"
+  REDIS_PORT: "6379"
+  KAFKA_BOOTSTRAP_SERVERS: "REPLACE_MSK_BOOTSTRAP_BROKERS"
+  ELASTICSEARCH_URIS: "https://REPLACE_OPENSEARCH_ENDPOINT"
+
+  # Production security & tracing defaults
+  GATEWAY_ALLOW_UNVERIFIED_USER_HEADER: "false"
+  TRACING_ENABLED: "true"
+  TRACING_SAMPLING_PROBABILITY: "0.05"
+  OTLP_TRACING_ENDPOINT: "http://adot-collector.observability.svc.cluster.local:4318/v1/traces"

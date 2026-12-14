@@ -1,0 +1,15 @@
+# Scaling overlay for 3-node kind / high-RAM hosts (>= 10-12 GiB Docker VM).
+# Scales multi-replica-safe services to 2 replicas with zero-downtime RollingUpdate + PDBs.
+# Keeps search-service at 1 replica (single-instance reindex constraint).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: flashcart
+
+resources:
+  - ../local
+  - pdb.yaml
+
+patches:
+  - path: replicas-rolling-patch.yaml
+  - path: hpa-patch.yaml

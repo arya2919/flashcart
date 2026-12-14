@@ -1,0 +1,154 @@
+.hero {
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #818cf8;
+  margin-bottom: 0.5rem;
+}
+
+.title {
+  margin: 0 0 0.65rem;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.subtitle {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 1.02rem;
+  max-width: 720px;
+}
+
+.kpiRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+}
+
+.kpiCard {
+  background: var(--fc-lab-surface);
+  border: 1px solid var(--fc-lab-border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+}
+
+.kpiLabel {
+  font-size: 0.76rem;
+  color: var(--fc-lab-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpiVal {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--fc-lab-text);
+  margin: 0.25rem 0 0.15rem;
+}
+
+.kpiSub {
+  font-size: 0.78rem;
+  color: #818cf8;
+}
+
+.block {
+  margin-bottom: 2.25rem;
+}
+
+.blockTitle {
+  margin: 0 0 0.9rem;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.expGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.expCard {
+  background: var(--fc-lab-surface);
+  border: 1px solid var(--fc-lab-border);
+  border-radius: 14px;
+  padding: 1.1rem;
+  text-decoration: none;
+  color: var(--fc-lab-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.expCard:hover {
+  border-color: var(--fc-accent);
+  transform: translateY(-2px);
+  color: var(--fc-lab-text);
+}
+
+.expHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.expNum {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #818cf8;
+}
+
+.expTitle {
+  margin: 0.35rem 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.expDesc {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--fc-lab-muted);
+}
+
+.expLink {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #818cf8;
+}
+
+.evidenceList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.evidenceCard {
+  background: var(--fc-lab-surface);
+  border: 1px solid var(--fc-lab-border);
+  border-radius: 12px;
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.evidenceCard code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}

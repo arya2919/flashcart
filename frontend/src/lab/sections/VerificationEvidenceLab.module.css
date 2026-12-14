@@ -1,0 +1,59 @@
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.filterBtn {
+  border: 1px solid var(--fc-lab-border);
+  background: #0f172a;
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filterActive {
+  background: var(--fc-primary);
+  border-color: var(--fc-primary);
+  color: #ffffff;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  color: #e2e8f0;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--fc-lab-border);
+  padding: 0.6rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  color: #94a3b8;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cmd {
+  display: inline-block;
+  background: #020617;
+  color: #a5b4fc;
+  border: 1px solid var(--fc-lab-border);
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+}
