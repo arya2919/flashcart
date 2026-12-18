@@ -1,5 +1,7 @@
 # FlashCart — Distributed E-Commerce Microservices Platform
 
+[![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/) [![Spring Boot 3.5](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot) [![CI](https://github.com/arya2919/flashcart/actions/workflows/ci.yml/badge.svg)](https://github.com/arya2919/flashcart/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
 FlashCart is a distributed e-commerce backend, React storefront, and interactive **Engineering Lab** built with **Java 21**, **Spring Boot 3.5**, **Spring Cloud Gateway**, **PostgreSQL 16 (database-per-service)**, **Redis 7**, **Apache Kafka 3.9 (KRaft)**, **Elasticsearch 8**, **Resilience4j**, **OpenTelemetry**, **Kubernetes (`kind`)**, and **React 19 + TypeScript**.
 
 > **Live Interactive Preview:** [https://flashcart.embarko.app](https://flashcart.embarko.app) (Storefront) · [https://flashcart.embarko.app/lab](https://flashcart.embarko.app/lab) (Engineering Lab)  
@@ -293,3 +295,9 @@ Approved architecture plans for permanent public deployment (preferring **Oracle
 - **Kubernetes Deployment & Self-Healing Drills:** [docs/kubernetes.md](docs/kubernetes.md) · [docs/k8s-drills.md](docs/k8s-drills.md)
 - **Distributed Systems Deep Dives:** [docs/saga-failure-matrix.md](docs/saga-failure-matrix.md) · [docs/kafka-design.md](docs/kafka-design.md) · [docs/resilience.md](docs/resilience.md) · [docs/metrics.md](docs/metrics.md) · [docs/search-queries.md](docs/search-queries.md)
 - **Benchmarks & Consistency Audits:** [docs/benchmarks/results.md](docs/benchmarks/results.md) · [docs/benchmarks/inventory-locking.md](docs/benchmarks/inventory-locking.md) · [tools/audit/consistency.sql](tools/audit/consistency.sql)
+
+---
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
